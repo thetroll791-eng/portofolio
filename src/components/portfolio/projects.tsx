@@ -16,7 +16,7 @@ const TAGS = ["Web App", "Frontend", "UI & Animasi", "Netlify"];
 
 export function Projects() {
   return (
-    <section id="proyek" className="relative py-24 md:py-32">
+    <section id="proyek" className="section-anchor relative py-24 md:py-32">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           index="03 // PROYEK"
@@ -27,11 +27,11 @@ export function Projects() {
         <motion.div
           initial={{ opacity: 0, y: 44 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
           <TiltCard maxTilt={6}>
-            <article className="group relative overflow-hidden rounded-xl border border-border bg-card/80 backdrop-blur transition-colors hover:border-primary/60">
+            <article className="group relative overflow-hidden rounded-xl border border-border bg-card/80 transition-colors hover:border-primary/60">
               {/* top accent line */}
               <div
                 aria-hidden
@@ -42,7 +42,7 @@ export function Projects() {
                 {/* Left: content */}
                 <div className="md:col-span-3">
                   <div className="mb-5 flex items-center gap-4">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary transition-all duration-300 group-hover:rotate-[8deg] group-hover:bg-primary group-hover:text-white group-hover:shadow-[0_0_26px_rgba(230,36,41,0.5)]">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 glow-cta glow-soft text-primary-text transition-ui duration-300 group-hover:rotate-[8deg] group-hover:bg-primary group-hover:text-white [--glow:0_0_26px_rgba(230,36,41,0.5)]">
                       <Globe className="h-7 w-7" aria-hidden />
                     </span>
                     <div>
@@ -108,7 +108,7 @@ export function Projects() {
                       href="https://linksayang.netlify.app/"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary font-semibold text-white shadow-[0_0_26px_rgba(230,36,41,0.4)] transition-all hover:shadow-[0_0_42px_rgba(230,36,41,0.6)]"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary font-semibold text-white glow-cta shadow-[0_0_26px_rgba(230,36,41,0.4)] [--glow:0_0_42px_rgba(230,36,41,0.6)] transition-ui"
                     >
                       Lihat Live
                       <ExternalLink className="h-4 w-4" aria-hidden />
@@ -117,7 +117,7 @@ export function Projects() {
                       href="https://github.com/thetroll791-eng"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-border bg-card/60 font-semibold text-foreground transition-all hover:border-primary/60 hover:text-primary"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md border border-border bg-card/60 font-semibold text-foreground transition-ui hover:border-primary/60 hover:text-primary-text"
                     >
                       <Github className="h-4 w-4" aria-hidden />
                       GitHub
@@ -141,11 +141,11 @@ export function Projects() {
         <motion.p
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
+          viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+          transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="mt-8 flex items-center justify-center gap-2 text-center font-mono text-sm text-muted-foreground"
         >
-          <Wrench className="h-4 w-4 text-primary" aria-hidden />
+          <Wrench className="h-4 w-4 text-primary-text" aria-hidden />
           next_project: masih diracik di localhost — nyusul.
         </motion.p>
       </div>

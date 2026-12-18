@@ -1,29 +1,41 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useMotionPref } from "@/hooks/use-motion-pref";
 
 /** Subtle binary/hex digital rain rendered behind the whole page */
 export function MatrixRain() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { pref, ready } = useMotionPref();
+  const reduced = ready && pref === "reduced";
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    // Mode tenang (sistem atau sakelar manual): tanpa hujan.
+    if (reduced) return;
 
     let raf = 0;
     let columns: number[] = [];
     const fontSize = 14;
     const chars = "01010101ABCDEF#$%&*+-<>/\\=；アカサタナハマヤラワ";
 
+    let lastW = 0;
+    let lastH = 0;
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      columns = new Array(Math.floor(canvas.width / fontSize))
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // URL bar mobile mengubah tinggi ~60px saat menggulir. Inisialisasi ulang
+      // hanya saat lebar berubah atau tinggi bertambah melebihi alokasi —
+      // kalau tidak, kolom di-reset dan kanvas berkedip di setiap gulir.
+      if (w === lastW && h <= lastH) return;
+      lastW = w;
+      lastH = h;
+      canvas.width = w;
+      canvas.height = h;
+      columns = new Array(Math.floor(w / fontSize))
         .fill(0)
         .map(() => Math.floor(Math.random() * -60));
     };
@@ -62,8 +74,9 @@ export function MatrixRain() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <canvas

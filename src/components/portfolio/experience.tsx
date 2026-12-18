@@ -42,7 +42,7 @@ const TIMELINE = [
 
 export function Experience() {
   return (
-    <section id="pengalaman" className="relative py-24 md:py-32">
+    <section id="pengalaman" className="section-anchor relative py-24 md:py-32">
       <div aria-hidden className="absolute inset-0 cyber-grid opacity-30" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
@@ -57,7 +57,7 @@ export function Experience() {
             aria-hidden
             initial={{ scaleY: 0 }}
             whileInView={{ scaleY: 1 }}
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ once: true, margin: "0px 0px -80px 0px" }}
             transition={{ duration: 1.4, ease: "easeInOut" }}
             className="absolute left-[19px] top-2 h-[calc(100%-16px)] w-[2px] origin-top bg-gradient-to-b from-primary via-primary/40 to-transparent md:left-1/2 md:-translate-x-1/2"
           />
@@ -68,8 +68,8 @@ export function Experience() {
                 key={item.role}
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-70px" }}
-                transition={{ duration: 0.6, delay: 0.08 }}
+                viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+                transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className={`relative flex gap-6 pl-14 md:w-1/2 md:gap-0 ${
                   i % 2 === 0
                     ? "md:pl-0 md:pr-12 md:text-right"
@@ -98,14 +98,14 @@ export function Experience() {
                 </span>
 
                 <div
-                  className={`grow rounded-xl border p-5 backdrop-blur transition-colors hover:border-primary/50 md:p-6 ${
+                  className={`grow rounded-xl border p-5 transition-colors hover:border-primary/50 md:p-6 ${
                     item.current
                       ? "border-primary/40 bg-primary/[0.06]"
                       : "border-border bg-card/70"
                   }`}
                 >
                   <p
-                    className={`flex items-center gap-2 font-mono text-xs text-primary ${
+                    className={`flex items-center gap-2 font-mono text-xs text-primary-text ${
                       i % 2 === 0 ? "md:justify-end" : ""
                     }`}
                   >
@@ -150,15 +150,15 @@ export function Experience() {
         <motion.div
           initial={{ opacity: 0, y: 36 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mt-16"
         >
           <h3 className="mb-6 flex items-center justify-center gap-2.5 font-display text-base font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            <Award className="h-5 w-5 text-primary" aria-hidden />
+            <Award className="h-5 w-5 text-primary-text" aria-hidden />
             Sertifikasi
           </h3>
-          <div className="mx-auto max-w-xl rounded-xl border border-dashed border-border bg-card/70 p-8 text-center backdrop-blur">
+          <div className="mx-auto max-w-xl rounded-xl border border-dashed border-border bg-card/70 p-8 text-center">
             <Award className="mx-auto h-7 w-7 text-primary/70" aria-hidden />
             <p className="mt-4 font-display text-lg font-bold tracking-wide text-foreground">
               Belum ada — jujur aja.

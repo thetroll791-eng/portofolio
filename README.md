@@ -1,26 +1,101 @@
+<div align="center">
+
+  <img src="docs/screenshot-desktop.jpg" alt="Tampilan desktop portofolio AD4M" width="820" />
+  <br />
+  <img src="docs/screenshot-mobile.jpg" alt="Tampilan ponsel portofolio AD4M" width="230" />
+
+</div>
+
 # AD4M — Portofolio
 
 Portofolio 3D bertema Spider-Man untuk **AD4M** — cybersecurity developer.
 Dibangun dengan Next.js + Three.js + Tailwind CSS + Framer Motion.
 
+Proyek live lainnya: **[LinkSayang](https://linksayang.netlify.app/)** — web app
+buat bikin pesan khusus untuk orang tersayang.
+
+## Fitur
+
+- **Hero 3D** — wireframe icosahedron + network sphere (Three.js), foto dalam
+  kartu komik dengan efek tilt & glare, typewriter, counter animasi.
+- **Animasi yang ringan** — entrance lewat keyframes CSS (jalan sejak HTML
+  pertama), loop 3D/hujan matrix berhenti otomatis saat section tak terlihat
+  atau tab tidak aktif, transisi UI terpusat di token easing/durasi.
+- **Mode tenang** — sakelar animasi di navbar; menghormati
+  `prefers-reduced-motion` sistem, pilihan manual tersimpan di localStorage,
+  dan tanpa JS konten tetap tampil.
+- **Section Musik** — playlist [Dongker — Melankolia
+  Radikal](https://music.youtube.com/playlist?list=OLAK5uy_lhUt-ztlH-WAVZdjw6QkYZarOZvAm3VLU)
+  di-embed lewat youtube-nocookie + kolom komentar (Giscus).
+- **Form kontak serverless** — validasi + rate limit, opsi kirim ke email
+  lewat Resend.
+- **Aksesibilitas AA** — kontras teks ≥ 4,5:1, target sentuh ≥ 44px,
+  skip-link, fokus keyboard, `aria-*` lengkap.
+- **PWA-ready** — ikon tab/apple-touch/maskable digenerate dari foto
+  (`scripts/gen-pwa-icons.py`).
+
+## Tech Stack
+
+| Lapisan | Teknologi |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 4, shadcn/ui (toast), Lucide icons |
+| 3D & Animasi | Three.js, @react-three/fiber, Framer Motion |
+| Font | Orbitron, Space Grotesk, JetBrains Mono |
+| Deploy | Vercel (serverless, tanpa database) |
+
 ## Menjalankan di lokal
+
+Prasyarat: **Node.js 20.9 atau lebih baru**.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000).
+Buka [http://localhost:3000](http://localhost:3000). Sebelum deploy, pastikan
+`npm run build` berhasil tanpa error.
+
+## Upload ke GitHub
+
+### Cara A — lewat browser (tanpa install apa pun)
+
+1. Download proyek ini, lalu ekstrak folder-nya.
+2. Buka [github.com/new](https://github.com/new) → isi nama repo (mis.
+   `portofolio`) → **Create repository**. Untuk kolom komentar Giscus, repo
+   harus **Public**.
+3. Di halaman repo kosong, klik **uploading an existing file** (atau
+   **Add file → Upload files**).
+4. Drag seluruh isi folder proyek — termasuk file tersembunyi seperti
+   `.gitignore` dan `.env.example` — lalu **Commit changes**.
+5. Lanjut ke bagian **Deploy ke Vercel** di bawah.
+
+### Cara B — lewat terminal (Git)
+
+Dari dalam folder proyek:
+
+```bash
+git init
+git add .
+git commit -m "Rilis awal: portofolio AD4M"
+git branch -M main
+git remote add origin https://github.com/thetroll791-eng/portofolio.git
+git push -u origin main
+```
+
+`.gitignore` sudah mengatur agar `node_modules/`, `.next/`, dan file `.env*`
+tidak ikut ter-upload — jadi aman untuk di-push apa adanya.
 
 ## Deploy ke Vercel
 
 ### Cara 1 — lewat GitHub (disarankan)
 
-1. Push folder project ini ke repo GitHub kamu (`thetroll791-eng`).
+1. Pastikan repo sudah ada di GitHub (lihat bagian di atas).
 2. Buka [vercel.com](https://vercel.com) → login pakai akun GitHub.
 3. Klik **Add New → Project** → pilih repo portofolio ini.
 4. Framework preset: **Next.js** (terdeteksi otomatis) — biarkan semua setting default.
 5. Klik **Deploy**. 2–3 menit beres, langsung live di `nama-project.vercel.app`.
+6. Setelah itu, setiap `git push` ke branch `main` otomatis memicu deploy baru.
 
 ### Cara 2 — lewat Vercel CLI
 
@@ -35,7 +110,7 @@ vercel --prod   # deploy production
 
 ## Environment variable (opsional)
 
-Di Vercel: **Settings → Environment Variables**.
+Daftar lengkap ada di [`.env.example`](.env.example). Di Vercel: **Settings → Environment Variables**.
 
 | Variable              | Fungsi                                                        |
 | --------------------- | ------------------------------------------------------------- |
@@ -75,9 +150,14 @@ Langkah aktivasi (±2 menit):
 ## Struktur singkat
 
 ```
-src/app/                    → halaman utama, layout, metadata, API kontak
-src/components/portfolio/   → semua section (hero, about, skills, projects, musik, dst)
-public/                     → foto & aset statis
+src/app/                     → halaman utama, layout, metadata, API kontak
+src/components/portfolio/    → semua section (hero, about, skills, proyek, musik, dst.)
+src/components/ui/           → komponen toast (satu-satunya bagian shadcn/ui yang dipakai)
+src/hooks/use-motion-pref.ts → sakelar animasi (sistem + manual, 3 lapis)
+public/                      → foto & aset statis, ikon PWA
+docs/                        → screenshot README
+scripts/gen-pwa-icons.py     → generator ikon tab/PWA dari foto (Pillow)
+scripts/postbuild.mjs        → penyalin aset untuk mode self-host (otomatis skip di Vercel)
 ```
 
 ## Catatan section Musik
@@ -86,3 +166,8 @@ Playlist "Melankolia Radikal" dari **Dongker** di-embed lewat YouTube
 (youtube-nocookie). Kalau suatu saat playlist-nya dipindah/dihapus pemiliknya,
 cukup ganti `listId` di `src/components/portfolio/music.tsx` dengan ID
 playlist YouTube baru (bagian `list=` pada URL playlist).
+
+## Kontak
+
+- Email: <thetroll791@gmail.com>
+- GitHub: [@thetroll791-eng](https://github.com/thetroll791-eng)

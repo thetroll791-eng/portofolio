@@ -58,7 +58,7 @@ export function Guestbook() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-6 text-center">
         <h3 className="flex items-center justify-center gap-2.5 font-display text-base font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          <MessageSquare className="h-5 w-5 text-primary" aria-hidden />
+          <MessageSquare className="h-5 w-5 text-primary-text" aria-hidden />
           Komentar
         </h3>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -70,10 +70,10 @@ export function Guestbook() {
       {GISCUS_ENABLED ? (
         <div
           ref={containerRef}
-          className="rounded-xl border border-border bg-card/60 p-2 backdrop-blur"
+          className="rounded-xl border border-border bg-card/70 p-2"
         />
       ) : (
-        <div className="rounded-xl border border-dashed border-border bg-card/60 p-8 text-center backdrop-blur">
+        <div className="rounded-xl border border-dashed border-border bg-card/70 p-8 text-center">
           <MessagesSquare
             className="mx-auto h-7 w-7 text-primary/70"
             aria-hidden
@@ -88,7 +88,7 @@ export function Guestbook() {
           </p>
           <a
             href="#kontak"
-            className="mt-5 inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-all hover:border-primary/60 hover:text-primary"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border px-5 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-ui hover:border-primary/60 hover:text-primary-text"
           >
             Ke form kontak
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />

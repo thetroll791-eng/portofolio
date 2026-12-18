@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type PointerEvent } from "react";
 import {
   motion,
   useMotionValue,
@@ -9,6 +9,7 @@ import {
   type MotionStyle,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useMotionPref } from "@/hooks/use-motion-pref";
 
 interface TiltCardProps {
   children: ReactNode;
@@ -17,7 +18,11 @@ interface TiltCardProps {
   glare?: boolean;
 }
 
-/** Interactive 3D tilt card with pointer-tracked glare highlight */
+/** Interactive 3D tilt card with pointer-tracked glare highlight.
+ *  Mobile-first: efek 3D + glare hanya aktif untuk pointer halus (mouse);
+ *  di layar sentuh kartu tetap statis supaya scroll nggak berat & nggak
+ *  ada "tiba-tiba miring" saat jari lewat. Mode tenang (sistem atau
+ *  sakelar manual) juga mematikan efek ini. */
 export function TiltCard({
   children,
   className,
@@ -25,9 +30,37 @@ export function TiltCard({
   glare = true,
 }: TiltCardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // getBoundingClientRect() tidak dipanggil di setiap pointermove: hasilnya
+  // di-cache saat pointer masuk, dan di-invalidate saat scroll/resize.
+  const rectRef = useRef<DOMRect | null>(null);
+  const [fine, setFine] = useState(false);
+  const { pref, ready } = useMotionPref();
+  const reduced = ready && pref === "reduced";
+  const interactive = fine && !reduced;
 
   const x = useMotionValue(0.5);
   const y = useMotionValue(0.5);
+
+  useEffect(() => {
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    if (!finePointer) return;
+    // deferred (async) on purpose — avoid sync setState in effect body
+    const id = requestAnimationFrame(() => setFine(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    if (!interactive) return;
+    const invalidate = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener("scroll", invalidate, { passive: true });
+    window.addEventListener("resize", invalidate);
+    return () => {
+      window.removeEventListener("scroll", invalidate);
+      window.removeEventListener("resize", invalidate);
+    };
+  }, [interactive]);
 
   const rotateX = useSpring(useTransform(y, [0, 1], [maxTilt, -maxTilt]), {
     stiffness: 180,
@@ -47,11 +80,17 @@ export function TiltCard({
   );
 
   const handleMove = (e: PointerEvent<HTMLDivElement>) => {
-    const rect = ref.current?.getBoundingClientRect();
+    if (!interactive) return;
+    if (!rectRef.current) rectRef.current = ref.current?.getBoundingClientRect() ?? null;
+    const rect = rectRef.current;
     if (!rect) return;
     x.set((e.clientX - rect.left) / rect.width);
     y.set((e.clientY - rect.top) / rect.height);
   };
+
+  const handleEnter = useCallback(() => {
+    rectRef.current = ref.current?.getBoundingClientRect() ?? null;
+  }, []);
 
   const handleLeave = () => {
     x.set(0.5);
@@ -68,15 +107,20 @@ export function TiltCard({
     <div className="perspective-1200">
       <motion.div
         ref={ref}
+        onPointerEnter={handleEnter}
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        whileHover={{ scale: 1.02 }}
+        style={{
+          rotateX: interactive ? rotateX : 0,
+          rotateY: interactive ? rotateY : 0,
+          transformStyle: "preserve-3d",
+        }}
+        whileHover={interactive ? { scale: 1.02 } : undefined}
         transition={{ scale: { duration: 0.25 } }}
         className={cn("relative will-change-transform", className)}
       >
         {children}
-        {glare && (
+        {glare && interactive && (
           <motion.div
             aria-hidden
             className="tilt-glare pointer-events-none absolute inset-0 rounded-[inherit]"

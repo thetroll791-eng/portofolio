@@ -49,7 +49,7 @@ const FACTS = [
 
 export function About() {
   return (
-    <section id="tentang" className="relative py-24 md:py-32">
+    <section id="tentang" className="section-anchor relative py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           index="01 // TENTANG"
@@ -62,8 +62,8 @@ export function About() {
           <motion.div
             initial={{ opacity: 0, y: 40, rotateX: 8 }}
             whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
+            viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-3"
           >
             <TiltCard maxTilt={4} glare={false}>
@@ -84,11 +84,11 @@ export function About() {
                       key={line.cmd}
                       initial={{ opacity: 0, x: -14 }}
                       whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.45, delay: 0.25 + i * 0.28 }}
+                      viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+                      transition={{ duration: 0.45, delay: 0.25 + i * 0.28, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <p className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-primary">ad4m@lab</span>
+                        <span className="text-primary-text">ad4m@lab</span>
                         <span className="text-muted-foreground">:</span>
                         <span className="text-terminal">~</span>
                         <span className="text-muted-foreground">$</span>
@@ -101,7 +101,7 @@ export function About() {
                     </motion.div>
                   ))}
                   <p className="flex items-center gap-2 pl-0">
-                    <span className="text-primary">ad4m@lab</span>
+                    <span className="text-primary-text">ad4m@lab</span>
                     <span className="text-muted-foreground">:</span>
                     <span className="text-terminal">~</span>
                     <span className="text-muted-foreground">$</span>
@@ -119,12 +119,12 @@ export function About() {
                 key={fact.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: 0.15 + i * 0.12 }}
+                viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+                transition={{ duration: 0.5, delay: 0.15 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
               >
                 <TiltCard maxTilt={8}>
-                  <div className="group flex items-center gap-4 rounded-xl border border-border bg-card/70 p-5 backdrop-blur transition-colors hover:border-primary/50">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary transition-all group-hover:bg-primary group-hover:text-white">
+                  <div className="group flex items-center gap-4 rounded-xl border border-border bg-card/70 p-5 transition-colors hover:border-primary/50">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary-text transition-ui group-hover:bg-primary group-hover:text-white">
                       <fact.icon className="h-6 w-6" aria-hidden />
                     </span>
                     <div className="min-w-0">
@@ -146,8 +146,8 @@ export function About() {
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.3 }}
+          viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+          transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="mt-14 flex items-center justify-center gap-4 text-center"
         >
           <Radar className="h-5 w-5 shrink-0 animate-spin-slow text-primary/60" aria-hidden />

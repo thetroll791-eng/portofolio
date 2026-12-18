@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { motion, useInView, useMotionValue, animate } from "framer-motion";
+import { useInView, useMotionValue, animate } from "framer-motion";
 import {
   ArrowRight,
   ChevronDown,
@@ -14,6 +14,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { TiltCard } from "./tilt-card";
+import { useMotionPref } from "@/hooks/use-motion-pref";
 
 const Scene3D = dynamic(() => import("./scene3d"), { ssr: false });
 
@@ -29,20 +30,57 @@ const SOCIALS = [
   { icon: Mail, href: "mailto:thetroll791@gmail.com", label: "Email AD4M: thetroll791@gmail.com" },
 ];
 
-/* ---------- typewriter ---------- */
-function useTypewriter(words: string[], typeMs = 75, deleteMs = 38, pauseMs = 1700) {
+/* ---------- typewriter (komponen sendiri: re-render tiap ketikan tidak
+   menyentuh Hero lainnya; berhenti saat tak terlihat / tab tersembunyi /
+   mode tenang) ---------- */
+function Typewriter({
+  words,
+  typeMs = 75,
+  deleteMs = 38,
+  pauseMs = 1700,
+}: {
+  words: string[];
+  typeMs?: number;
+  deleteMs?: number;
+  pauseMs?: number;
+}) {
+  const { pref, ready } = useMotionPref();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.5 });
+  const [tabVisible, setTabVisible] = useState(true);
   const [text, setText] = useState("");
   const [wordIndex, setWordIndex] = useState(0);
   const [deleting, setDeleting] = useState(false);
 
+  const reduced = ready && pref === "reduced";
+  const paused = !ready || reduced || !inView || !tabVisible;
+
   useEffect(() => {
+    const onVis = () => setTabVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  // Mode tenang: tampilkan role pertama secara statis.
+  // DOM harus sama dengan SSR → teks baru diubah di effect, bukan di render.
+  useEffect(() => {
+    if (!reduced) return;
+    const id = requestAnimationFrame(() => {
+      setText(words[0]);
+      setWordIndex(0);
+      setDeleting(false);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [reduced, words]);
+
+  useEffect(() => {
+    if (paused) return;
     const word = words[wordIndex % words.length];
     let timer: number;
 
     if (!deleting && text === word) {
       timer = window.setTimeout(() => setDeleting(true), pauseMs);
     } else if (deleting && text === "") {
-      // deferred (async) on purpose: avoid sync setState cascades in the effect body
       timer = window.setTimeout(() => {
         setDeleting(false);
         setWordIndex((i) => (i + 1) % words.length);
@@ -54,9 +92,14 @@ function useTypewriter(words: string[], typeMs = 75, deleteMs = 38, pauseMs = 17
       );
     }
     return () => window.clearTimeout(timer);
-  }, [text, deleting, wordIndex, words, typeMs, deleteMs, pauseMs]);
+  }, [text, deleting, wordIndex, words, typeMs, deleteMs, pauseMs, paused]);
 
-  return text;
+  return (
+    <span ref={ref} aria-hidden className="inline-block">
+      {text}
+      <span className="animate-caret ml-0.5 inline-block h-5 w-[2px] translate-y-1 bg-primary" />
+    </span>
+  );
 }
 
 /* ---------- animated counter ---------- */
@@ -69,10 +112,12 @@ function Counter({
   suffix?: string;
   label: string;
 }) {
+  const { pref, ready } = useMotionPref();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const inView = useInView(ref, { once: true, margin: "0px 0px -80px 0px" });
   const mv = useMotionValue(0);
   const [display, setDisplay] = useState(0);
+  const reduced = ready && pref === "reduced";
 
   useEffect(() => {
     const unsub = mv.on("change", (v) => setDisplay(Math.round(v)));
@@ -80,17 +125,20 @@ function Counter({
   }, [mv]);
 
   useEffect(() => {
-    if (inView) {
-      const controls = animate(mv, value, { duration: 1.8, ease: "easeOut" });
-      return () => controls.stop();
+    if (!ready || !inView) return;
+    if (reduced) {
+      mv.set(value);
+      return;
     }
-  }, [inView, mv, value]);
+    const controls = animate(mv, value, { duration: 1.8, ease: "easeOut" });
+    return () => controls.stop();
+  }, [inView, mv, value, reduced, ready]);
 
   return (
     <div ref={ref} className="flex flex-col items-center gap-1 sm:items-start">
       <span className="font-display text-3xl font-bold text-foreground sm:text-4xl">
         {display}
-        <span className="text-primary">{suffix}</span>
+        <span className="text-primary-text">{suffix}</span>
       </span>
       <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
         {label}
@@ -100,12 +148,10 @@ function Counter({
 }
 
 export function Hero() {
-  const typed = useTypewriter(ROLES);
-
   return (
     <section
       id="beranda"
-      className="relative flex min-h-screen items-center overflow-hidden pt-16"
+      className="section-anchor relative flex min-h-svh flex-col justify-center overflow-hidden pt-[calc(4rem+env(safe-area-inset-top,0px))]"
     >
       {/* 3D background */}
       <Scene3D />
@@ -116,86 +162,62 @@ export function Hero() {
         className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_center,transparent_35%,#07070b_88%)]"
       />
 
+      {/* Entrance memakai keyframes CSS (.animate-rise/.animate-pop) sehingga
+          jalan di frame pertama dari HTML SSR, bukan menunggu hydrasi. */}
       <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8">
         {/* ===== Left: identity ===== */}
         <div className="order-2 flex flex-col items-center text-center lg:order-1 lg:items-start lg:text-left">
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 font-mono text-xs tracking-[0.2em] text-primary"
+          <p
+            className="animate-rise mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 font-mono text-xs tracking-[0.2em] text-primary-text"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping-soft rounded-full bg-primary" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
             {"//"} HELLO_WORLD — SYSTEM ONLINE
-          </motion.p>
+          </p>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
-            className="font-display text-6xl font-black uppercase leading-none tracking-wider sm:text-7xl xl:text-8xl"
-          >
+          <h1 className="animate-rise font-display text-6xl font-black uppercase leading-none tracking-wider sm:text-7xl xl:text-8xl [animation-delay:0.1s]">
             <span className="glitch" data-text="AD4M">
-              AD<span className="text-primary text-glow-red">4</span>M
+              AD<span className="text-primary-text text-glow-red">4</span>M
             </span>
-          </motion.h1>
+          </h1>
 
-          <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.22 }}
-            className="mt-5 flex h-9 items-center font-mono text-lg text-muted-foreground sm:text-xl"
+          <div
+            className="animate-rise mt-5 flex h-9 items-center font-mono text-lg text-muted-foreground sm:text-xl [animation-delay:0.22s]"
+            aria-label={`Peran: ${ROLES.join(", ")}`}
           >
             <span className="mr-2 text-terminal">&gt;</span>
             <span className="text-foreground">
-              {typed}
-              <span className="animate-caret ml-0.5 inline-block h-5 w-[2px] translate-y-1 bg-primary" />
+              <Typewriter words={ROLES} />
             </span>
-          </motion.div>
+          </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.34 }}
-            className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
-          >
+          <p className="animate-rise mt-6 max-w-xl text-base leading-relaxed text-muted-foreground [animation-delay:0.34s] md:text-lg">
             Setahun lebih aku nyemplung di dunia code: bangun web dari nol
             sampai live, ngulik Python tiap hari, dan pelan-pelan mendalami
             cybersecurity. Masih baru? Banget. Tapi jalannya nggak pernah
             berhenti.
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.46 }}
-            className="mt-9 flex flex-wrap items-center justify-center gap-4 sm:justify-start"
-          >
+          <div className="animate-rise mt-9 flex flex-wrap items-center justify-center gap-4 [animation-delay:0.46s] sm:justify-start">
             <a
               href="#proyek"
-              className="group inline-flex h-12 items-center gap-2 rounded-md bg-primary px-7 font-semibold text-white shadow-[0_0_28px_rgba(230,36,41,0.45)] transition-all hover:shadow-[0_0_44px_rgba(230,36,41,0.65)]"
+              className="glow-cta group inline-flex h-12 items-center gap-2 rounded-md bg-primary px-7 font-semibold text-white shadow-[0_0_28px_rgba(230,36,41,0.45)] transition-ui hover:scale-[1.03] active:scale-[0.98]"
             >
               Lihat Proyek
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </a>
             <a
               href="#kontak"
-              className="inline-flex h-12 items-center gap-2 rounded-md border border-border bg-card/60 px-7 font-semibold text-foreground backdrop-blur transition-all hover:border-primary/60 hover:text-primary"
+              className="inline-flex h-12 items-center gap-2 rounded-md border border-border bg-card/60 px-7 font-semibold text-foreground backdrop-blur transition-ui hover:border-primary/60 hover:text-primary-text"
             >
               <Terminal className="h-4 w-4" />
               Hubungi Aku
             </a>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="mt-9 flex items-center gap-3"
-          >
+          <div className="animate-fade mt-9 flex items-center gap-3 [animation-delay:0.6s]">
             {SOCIALS.map(({ icon: Icon, href, label }) => (
               <a
                 key={label}
@@ -203,20 +225,17 @@ export function Hero() {
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
                 aria-label={label}
-                className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-all hover:-translate-y-1 hover:border-primary/60 hover:text-primary hover:shadow-[0_8px_24px_rgba(230,36,41,0.25)]"
+                className="glow-cta glow-soft flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-ui hover:-translate-y-1 hover:border-primary/60 hover:text-primary-text"
               >
                 <Icon className="h-5 w-5" />
               </a>
             ))}
-          </motion.div>
+          </div>
         </div>
 
         {/* ===== Right: Spider-Man photo in 3D comic card ===== */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.86, rotateY: -14 }}
-          animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-          transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="order-1 flex justify-center lg:order-2"
+        <div
+          className="animate-pop order-1 flex justify-center [animation-delay:0.3s] lg:order-2"
         >
           <div className="perspective-1200 relative">
             {/* rotating dashed rings */}
@@ -258,28 +277,20 @@ export function Hero() {
                         sec_dev // leveling_up
                       </p>
                     </div>
-                    <Bug className="h-5 w-5 text-primary" aria-hidden />
+                    <Bug className="h-5 w-5 text-primary-text" aria-hidden />
                   </div>
                 </div>
               </div>
             </TiltCard>
 
-            {/* floating badges */}
-            <motion.div
-              animate={{ y: [0, -12, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -left-6 top-8 flex items-center gap-2 rounded-lg border border-border bg-card/90 px-3.5 py-2 shadow-xl backdrop-blur sm:-left-12"
-            >
-              <Fingerprint className="h-4 w-4 text-primary" aria-hidden />
+            {/* floating badges — keyframes CSS (compositor), bukan loop framer */}
+            <div className="animate-float absolute -left-6 top-8 flex items-center gap-2 rounded-lg border border-border bg-card/90 px-3.5 py-2 shadow-xl backdrop-blur sm:-left-12">
+              <Fingerprint className="h-4 w-4 text-primary-text" aria-hidden />
               <span className="font-mono text-xs font-medium text-foreground">
                 Sec Enthusiast
               </span>
-            </motion.div>
-            <motion.div
-              animate={{ y: [0, 12, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-              className="absolute -right-4 bottom-16 flex items-center gap-2 rounded-lg border border-border bg-card/90 px-3.5 py-2 shadow-xl backdrop-blur sm:-right-10"
-            >
+            </div>
+            <div className="animate-float-slow absolute -right-4 bottom-16 flex items-center gap-2 rounded-lg border border-border bg-card/90 px-3.5 py-2 shadow-xl backdrop-blur [animation-delay:-3s] sm:-right-10">
               <span className="relative flex h-2 w-2">
                 <span className="absolute h-full w-full animate-ping-soft rounded-full bg-terminal" />
                 <span className="relative h-2 w-2 rounded-full bg-terminal" />
@@ -287,45 +298,37 @@ export function Hero() {
               <span className="font-mono text-xs font-medium text-foreground">
                 Open to Work
               </span>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* ===== Stats bar ===== */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.75 }}
-        className="relative z-10 mx-auto mb-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8"
-      >
-        <div className="grid grid-cols-2 gap-6 rounded-xl border border-border bg-card/60 px-6 py-6 backdrop-blur-md sm:grid-cols-4 sm:gap-4">
+      <div className="animate-rise relative z-10 mx-auto mb-10 w-full max-w-7xl px-4 [animation-delay:0.75s] sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-6 rounded-xl border border-border bg-card/70 px-6 py-6 sm:grid-cols-4 sm:gap-4">
           <Counter value={1} suffix="+" label="Tahun Belajar" />
           <Counter value={10} label="Tema di LinkSayang" />
           <Counter value={2} label="Bahasa (ID/EN)" />
           <div className="flex flex-col items-center gap-1 sm:items-start">
             <span className="font-display text-3xl font-bold text-foreground sm:text-4xl">
-              <span className="text-primary">∞</span>
+              <span className="text-primary-text">∞</span>
             </span>
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
               Rasa Penasaran
             </span>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* scroll hint */}
-      <motion.a
+      <a
         href="#tentang"
         aria-label="Gulir ke bagian tentang"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4 }}
-        className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-muted-foreground transition-colors hover:text-primary md:flex"
+        className="animate-fade absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-muted-foreground transition-colors hover:text-primary-text [animation-delay:1.4s] md:flex"
       >
         <span className="font-mono text-[10px] uppercase tracking-[0.3em]">scroll</span>
         <ChevronDown className="h-5 w-5 animate-scroll-hint" />
-      </motion.a>
+      </a>
     </section>
   );
 }

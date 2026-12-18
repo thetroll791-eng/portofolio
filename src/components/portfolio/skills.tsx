@@ -66,7 +66,7 @@ function SkillBar({ name, level, delay }: { name: string; level: number; delay: 
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <span className="text-sm font-medium text-foreground">{name}</span>
-        <span className="font-mono text-xs text-primary">{level}%</span>
+        <span className="font-mono text-xs text-primary-text">{level}%</span>
       </div>
       <div
         className="h-1.5 overflow-hidden rounded-full bg-secondary"
@@ -77,10 +77,11 @@ function SkillBar({ name, level, delay }: { name: string; level: number; delay: 
         aria-label={name}
       >
         <motion.div
-          initial={{ width: 0 }}
-          whileInView={{ width: `${level}%` }}
-          viewport={{ once: true, margin: "-40px" }}
+          initial={{ clipPath: "inset(0 100% 0 0)" }}
+          whileInView={{ clipPath: "inset(0 0% 0 0)" }}
+          viewport={{ once: true, margin: "0px 0px -80px 0px" }}
           transition={{ duration: 1.1, delay, ease: [0.22, 1, 0.36, 1] }}
+          style={{ width: `${level}%` }}
           className="h-full rounded-full bg-gradient-to-r from-spider-dark via-primary to-[#ff5a5f]"
         />
       </div>
@@ -90,7 +91,7 @@ function SkillBar({ name, level, delay }: { name: string; level: number; delay: 
 
 export function Skills() {
   return (
-    <section id="keahlian" className="relative py-24 md:py-32">
+    <section id="keahlian" className="section-anchor relative py-24 md:py-32">
       {/* section backdrop */}
       <div aria-hidden className="absolute inset-0 cyber-grid opacity-30" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -106,18 +107,18 @@ export function Skills() {
               key={cat.title}
               initial={{ opacity: 0, y: 44 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.6, delay: i * 0.14 }}
+              viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+              transition={{ duration: 0.6, delay: i * 0.14, ease: [0.22, 1, 0.36, 1] }}
             >
               <TiltCard maxTilt={9} className="h-full">
-                <div className="group relative h-full overflow-hidden rounded-xl border border-border bg-card/80 p-6 backdrop-blur transition-colors hover:border-primary/50 md:p-7">
+                <div className="group relative h-full overflow-hidden rounded-xl border border-border bg-card/80 p-6 transition-colors hover:border-primary/50 md:p-7">
                   <div
                     aria-hidden
                     className="halftone absolute -right-8 -top-8 h-36 w-36 opacity-30 transition-opacity group-hover:opacity-60"
                   />
                   <div className="relative">
                     <div className="mb-5 flex items-center gap-4">
-                      <span className="flex h-13 w-13 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 p-3 text-primary transition-all group-hover:scale-110 group-hover:bg-primary group-hover:text-white">
+                      <span className="flex h-13 w-13 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 p-3 text-primary-text transition-ui group-hover:scale-110 group-hover:bg-primary group-hover:text-white">
                         <cat.icon className="h-7 w-7" aria-hidden />
                       </span>
                       <div>
@@ -150,12 +151,12 @@ export function Skills() {
         <motion.div
           initial={{ opacity: 0, y: 36 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-8 rounded-xl border border-border bg-card/70 p-6 backdrop-blur md:p-8"
+          viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+          transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 rounded-xl border border-border bg-card/70 p-6 md:p-8"
         >
           <div className="mb-5 flex items-center gap-3">
-            <Wrench className="h-5 w-5 text-primary" aria-hidden />
+            <Wrench className="h-5 w-5 text-primary-text" aria-hidden />
             <h3 className="font-display text-base font-bold uppercase tracking-widest md:text-lg">
               Tools of the Trade
             </h3>
@@ -167,8 +168,8 @@ export function Skills() {
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.35, delay: i * 0.05 }}
-                className="cursor-default rounded-md border border-border bg-secondary/70 px-3.5 py-2 font-mono text-xs text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary"
+                transition={{ duration: 0.35, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                className="cursor-default rounded-md border border-border bg-secondary/70 px-3.5 py-2 font-mono text-xs text-muted-foreground transition-ui hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary-text"
               >
                 {tool}
               </motion.span>

@@ -29,7 +29,7 @@ const EQ_BARS = [0.9, 0.6, 1.15, 0.7, 0.8];
 
 export function MusicSection() {
   return (
-    <section id="musik" className="relative py-24 md:py-32">
+    <section id="musik" className="section-anchor relative py-24 md:py-32">
       <div aria-hidden className="absolute inset-0 cyber-grid opacity-30" />
       <div
         aria-hidden
@@ -48,15 +48,15 @@ export function MusicSection() {
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.65 }}
+            viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-3"
           >
-            <div className="overflow-hidden rounded-xl border border-border bg-card/80 shadow-2xl backdrop-blur">
+            <div className="overflow-hidden rounded-xl border border-border bg-card/80 shadow-2xl">
               {/* player header */}
               <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
                 <span className="flex min-w-0 items-center gap-2 font-mono text-xs text-muted-foreground">
-                  <Music2 className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                  <Music2 className="h-4 w-4 shrink-0 text-primary-text" aria-hidden />
                   <span className="truncate">
                     now_playing: {PLAYLIST.title.toLowerCase()} —{" "}
                     {PLAYLIST.artist.toLowerCase()}
@@ -65,16 +65,10 @@ export function MusicSection() {
                 {/* mini equalizer */}
                 <span className="flex shrink-0 items-end gap-1" aria-hidden>
                   {EQ_BARS.map((speed, i) => (
-                    <motion.span
+                    <span
                       key={i}
-                      animate={{ scaleY: [0.25, 1, 0.4, 0.85, 0.25] }}
-                      transition={{
-                        duration: speed * 1.5,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: i * 0.12,
-                      }}
-                      className="h-4 w-1 origin-bottom rounded-full bg-gradient-to-t from-primary to-terminal"
+                      className="animate-eq h-4 w-1 rounded-full bg-gradient-to-t from-primary to-terminal"
+                      style={{ animationDuration: `${speed * 1.5}s`, animationDelay: `${i * 0.12}s` }}
                     />
                   ))}
                 </span>
@@ -102,7 +96,7 @@ export function MusicSection() {
                 href={YTMUSIC_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-2 font-mono text-xs text-muted-foreground transition-all hover:border-primary/60 hover:text-primary"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border px-4 font-mono text-xs text-muted-foreground transition-ui hover:border-primary/60 hover:text-primary-text"
               >
                 <Headphones className="h-3.5 w-3.5" aria-hidden />
                 Buka di YouTube Music
@@ -115,12 +109,12 @@ export function MusicSection() {
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.65, delay: 0.15 }}
+            viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+            transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-2"
           >
             <TiltCard maxTilt={7} className="h-full">
-              <div className="relative flex h-full flex-col rounded-xl border border-border bg-card/70 p-6 backdrop-blur transition-colors hover:border-primary/50 md:p-7">
+              <div className="relative flex h-full flex-col rounded-xl border border-border bg-card/70 p-6 transition-colors hover:border-primary/50 md:p-7">
                 <div
                   aria-hidden
                   className="halftone absolute -right-8 -top-8 h-36 w-36 opacity-30"
@@ -128,7 +122,7 @@ export function MusicSection() {
 
                 <div className="relative">
                   <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                    <Quote className="h-4 w-4 text-primary" aria-hidden />
+                    <Quote className="h-4 w-4 text-primary-text" aria-hidden />
                     komentar-ku // soal playlist ini
                   </p>
 
@@ -150,7 +144,7 @@ export function MusicSection() {
                     {PLAYLIST.facts.map((fact) => (
                       <span
                         key={fact}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-[11px] text-primary"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-[11px] text-primary-text"
                       >
                         <Disc3 className="h-3 w-3" aria-hidden />
                         {fact}
@@ -178,8 +172,8 @@ export function MusicSection() {
         <motion.div
           initial={{ opacity: 0, y: 36 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+          transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="mt-16"
         >
           <Guestbook />

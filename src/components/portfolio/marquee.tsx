@@ -20,7 +20,7 @@ export function Marquee() {
   return (
     <div
       aria-hidden
-      className="relative z-10 overflow-hidden border-y border-border bg-card/70 py-4 backdrop-blur"
+      className="relative z-10 overflow-hidden border-y border-border bg-card/85 py-4"
     >
       <div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap">
         {doubled.map((item, i) => (
@@ -29,7 +29,7 @@ export function Marquee() {
             className="flex items-center gap-10 font-mono text-sm tracking-[0.25em] text-muted-foreground"
           >
             {item}
-            <span className="text-primary">{"//"}</span>
+            <span className="text-primary-text">{"//"}</span>
           </span>
         ))}
       </div>

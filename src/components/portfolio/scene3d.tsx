@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, useEffect, type ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { useMotionPref } from "@/hooks/use-motion-pref";
 
 const SPIDER_RED = new THREE.Color("#e62429");
 
@@ -12,15 +13,18 @@ function CoreShape() {
   const inner = useRef<THREE.Mesh>(null);
 
   useFrame((state, delta) => {
+    // delta dibatasi: setelah loop resume dari jeda panjang, delta besar
+    // membuat objek "melompat".
+    const d = Math.min(delta, 0.1);
     const t = state.clock.elapsedTime;
     if (outer.current) {
-      outer.current.rotation.x += delta * 0.12;
-      outer.current.rotation.y += delta * 0.18;
+      outer.current.rotation.x += d * 0.12;
+      outer.current.rotation.y += d * 0.18;
       outer.current.position.y = Math.sin(t * 0.6) * 0.18;
     }
     if (inner.current) {
-      inner.current.rotation.x -= delta * 0.25;
-      inner.current.rotation.y -= delta * 0.3;
+      inner.current.rotation.x -= d * 0.25;
+      inner.current.rotation.y -= d * 0.3;
     }
   });
 
@@ -80,7 +84,7 @@ function NetworkSphere() {
 
   useFrame((_, delta) => {
     if (group.current) {
-      group.current.rotation.y += delta * 0.045;
+      group.current.rotation.y += Math.min(delta, 0.1) * 0.045;
       group.current.rotation.x = Math.sin(Date.now() * 0.0001) * 0.12;
     }
   });
@@ -131,7 +135,7 @@ function DustField() {
 
   useFrame((state, delta) => {
     if (ref.current) {
-      ref.current.rotation.y += delta * 0.012;
+      ref.current.rotation.y += Math.min(delta, 0.1) * 0.012;
       ref.current.position.y = Math.sin(state.clock.elapsedTime * 0.22) * 0.4;
     }
   });
@@ -183,20 +187,49 @@ function hasWebGL(): boolean {
 }
 
 export default function Scene3D() {
-  const [enabled, setEnabled] = useState(false);
+  const { pref, ready } = useMotionPref();
+  const reduced = ready && pref === "reduced";
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [webgl, setWebgl] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
 
+  // Guard: tanpa WebGL -> latar CSS saja. State update deferred (rAF).
   useEffect(() => {
-    // Guard: reduce motion preference or no WebGL -> CSS-only background.
-    // State update is deferred to a rAF callback (async) on purpose.
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced || !hasWebGL()) return;
-    const id = requestAnimationFrame(() => setEnabled(true));
+    if (!hasWebGL()) return;
+    const id = requestAnimationFrame(() => setWebgl(true));
     return () => cancelAnimationFrame(id);
   }, []);
+
+  // Loop render hanya jalan saat hero terlihat dan tab aktif — menggulir ke
+  // bawah atau berpindah tab menghentikan WebGL (frame terakhir dipertahankan).
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      rootMargin: "10% 0px",
+    });
+    io.observe(el);
+    const onVis = () => setTabVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
+
+  // Mobile-first: di layar kecil resolusi renderer dibatasi (hemat baterai,
+  // dpr max 1.25 vs 1.5) — cukup rame untuk visual, jauh lebih ringan.
+  const isMobile =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
+  // Mode tenang (sistem atau sakelar manual) -> Canvas dilepas, loop berhenti.
+  const enabled = ready && !reduced && webgl;
 
   if (!enabled) {
     return (
       <div
+        ref={wrapRef}
         aria-hidden
         className="absolute inset-0 cyber-grid opacity-60 [background:radial-gradient(ellipse_at_center,rgba(230,36,41,0.14),transparent_62%)]"
       />
@@ -204,11 +237,12 @@ export default function Scene3D() {
   }
 
   return (
-    <div aria-hidden className="absolute inset-0">
+    <div ref={wrapRef} aria-hidden className="absolute inset-0">
       <Canvas
         camera={{ position: [0, 0, 9.5], fov: 50 }}
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        dpr={[1, isMobile ? 1.25 : 1.5]}
+        frameloop={inView && tabVisible ? "always" : "never"}
+        gl={{ antialias: !isMobile, alpha: true }}
         style={{ pointerEvents: "none" }}
       >
         <ParallaxGroup>

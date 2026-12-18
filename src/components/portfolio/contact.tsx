@@ -82,11 +82,12 @@ export function Contact() {
     }
   };
 
+  // 16px = mencegah auto-zoom di iOS/Safari saat fokus input.
   const inputClass =
-    "min-h-[48px] w-full rounded-md border border-border bg-secondary/50 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/25";
+    "min-h-[48px] w-full rounded-md border border-border bg-secondary/50 px-4 py-3 text-base text-foreground placeholder:text-muted-foreground/60 outline-none transition-ui focus:border-primary focus:ring-2 focus:ring-primary/25 sm:text-sm";
 
   return (
-    <section id="kontak" className="relative py-24 md:py-32">
+    <section id="kontak" className="section-anchor relative py-24 md:py-32">
       <div
         aria-hidden
         className="absolute inset-0 [background:radial-gradient(ellipse_at_bottom,rgba(230,36,41,0.09),transparent_60%)]"
@@ -106,17 +107,17 @@ export function Contact() {
                 key={info.title}
                 initial={{ opacity: 0, x: -30 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: i * 0.12 }}
+                viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+                transition={{ duration: 0.5, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
               >
                 <TiltCard maxTilt={7}>
                   <a
                     href={info.href ?? "#kontak"}
-                    className={`flex items-center gap-4 rounded-xl border border-border bg-card/70 p-5 backdrop-blur transition-colors hover:border-primary/50 ${
+                    className={`flex items-center gap-4 rounded-xl border border-border bg-card/70 p-5 transition-colors hover:border-primary/50 ${
                       info.href ? "" : "cursor-default"
                     }`}
                   >
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary-text">
                       <info.icon className="h-5 w-5" aria-hidden />
                     </span>
                     <div>
@@ -135,8 +136,8 @@ export function Contact() {
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: 0.36 }}
+              viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+              transition={{ duration: 0.5, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
               className="flex items-center gap-3 rounded-xl border border-terminal/25 bg-terminal/[0.06] p-5"
             >
               <ShieldCheck className="h-6 w-6 shrink-0 text-terminal" aria-hidden />
@@ -152,8 +153,8 @@ export function Contact() {
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.45 }}
+              viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+              transition={{ duration: 0.5, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="mt-2 flex items-center gap-3"
             >
               {SOCIALS.map(({ icon: Icon, href, label }) => (
@@ -163,7 +164,7 @@ export function Contact() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-all hover:-translate-y-1 hover:border-primary/60 hover:text-primary"
+                  className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-ui hover:-translate-y-1 hover:border-primary/60 hover:text-primary-text"
                 >
                   <Icon className="h-5 w-5" />
                 </a>
@@ -175,13 +176,13 @@ export function Contact() {
           <motion.form
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.65 }}
+            viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             onSubmit={handleSubmit}
-            className="rounded-xl border border-border bg-card/70 p-6 backdrop-blur md:p-8 lg:col-span-3"
+            className="rounded-xl border border-border bg-card/70 p-6 md:p-8 lg:col-span-3"
             aria-label="Formulir kontak"
           >
-            <p className="mb-1 font-mono text-xs text-primary">
+            <p className="mb-1 font-mono text-xs text-primary-text">
               $ ./kirim-pesan --encrypted
             </p>
             <h3 className="mb-6 font-display text-xl font-bold tracking-wide">
@@ -194,7 +195,7 @@ export function Contact() {
                   htmlFor="contact-name"
                   className="mb-2 block text-sm font-medium text-muted-foreground"
                 >
-                  Nama <span className="text-primary">*</span>
+                  Nama <span className="text-primary-text">*</span>
                 </label>
                 <input
                   id="contact-name"
@@ -214,7 +215,7 @@ export function Contact() {
                   htmlFor="contact-email"
                   className="mb-2 block text-sm font-medium text-muted-foreground"
                 >
-                  Email <span className="text-primary">*</span>
+                  Email <span className="text-primary-text">*</span>
                 </label>
                 <input
                   id="contact-email"
@@ -235,7 +236,7 @@ export function Contact() {
                 htmlFor="contact-message"
                 className="mb-2 block text-sm font-medium text-muted-foreground"
               >
-                Pesan <span className="text-primary">*</span>
+                Pesan <span className="text-primary-text">*</span>
               </label>
               <textarea
                 id="contact-message"
@@ -253,7 +254,7 @@ export function Contact() {
             <button
               type="submit"
               disabled={sending}
-              className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary font-semibold text-white shadow-[0_0_26px_rgba(230,36,41,0.4)] transition-all hover:shadow-[0_0_42px_rgba(230,36,41,0.6)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-10"
+              className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary font-semibold text-white glow-cta shadow-[0_0_26px_rgba(230,36,41,0.4)] [--glow:0_0_42px_rgba(230,36,41,0.6)] transition-ui disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-10"
             >
               {sending ? (
                 <>

@@ -45,6 +45,9 @@
   --color-spider: #e62429;
   --color-spider-dark: #8f0e13;
   --color-terminal: #3aff8c;
+  /* merah khusus TEKS: #e62429 hanya 3,57-4,45:1 di latar gelap (gagal AA),
+     #ff4d4f >= 4,94:1 di semua latar (lihat scripts/contrast-calc.py) */
+  --color-primary-text: var(--primary-text);
 }
 
 :root,
@@ -58,6 +61,12 @@
   --popover-foreground: #f2f2f5;
   --primary: #e62429;
   --primary-foreground: #ffffff;
+  --primary-text: #ff4d4f;
+  /* token motion: satu easing + tiga durasi untuk seluruh UI */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 150ms;
+  --dur-element: 250ms;
+  --dur-content: 450ms;
   --secondary: #14141d;
   --secondary-foreground: #f2f2f5;
   --muted: #14141d;
@@ -88,7 +97,10 @@
     @apply border-border outline-ring/50;
   }
   html {
-    scroll-behavior: smooth;
+    /* Situs ini gelap saja: form bawaan, scrollbar, dan dialog mengikuti.
+       Smooth scroll hanya untuk yang nyaman dengan motion
+       (lihat blok prefers-reduced-motion di bawah). */
+    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground;
@@ -218,6 +230,76 @@
   animation: float-y 9s ease-in-out infinite;
 }
 
+/* Equalizer bar (musik) — keyframes CSS, bukan loop framer-motion */
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.animate-eq {
+  animation: eq-bounce 1.1s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* ============ MOTION: TRANSISI UI & ENTRANCE ============ */
+
+/* Transisi eksplisit (bukan `all`): hanya properti yang murah di repaint.
+   box-shadow TIDAK ikut — glow hover memakai pseudo-element .glow-cta. */
+@utility transition-ui {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, opacity, transform, translate, scale, rotate;
+  transition-timing-function: var(--ease-out-expo);
+  transition-duration: var(--dur-element);
+}
+
+/* Glow hover lewat opacity pseudo-element (compositor-friendly),
+   bukan transisi box-shadow. Ubah kekuatan lewat --glow. */
+.glow-cta {
+  --glow: 0 0 44px rgba(230, 36, 41, 0.65);
+  position: relative;
+  isolation: isolate;
+}
+.glow-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--glow);
+  opacity: 0;
+  transition: opacity var(--dur-element) var(--ease-out-expo);
+  pointer-events: none;
+  z-index: -1;
+}
+.glow-cta:hover::after,
+.glow-cta:focus-visible::after {
+  opacity: 1;
+}
+.glow-soft {
+  --glow: 0 8px 24px rgba(230, 36, 41, 0.3);
+}
+
+/* Entrance hero: keyframes CSS sehingga jalan di frame pertama (SSR),
+   tanpa menunggu hydrasi. Stagger lewat animation-delay inline. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: perspective(1200px) rotateY(-14deg) scale(0.88); }
+  to { opacity: 1; transform: perspective(1200px) rotateY(0deg) scale(1); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-rise {
+  animation: rise-in 0.7s var(--ease-out-expo) both;
+}
+.animate-pop {
+  animation: pop-in 0.9s var(--ease-out-expo) both;
+}
+.animate-fade {
+  animation: fade-in 0.8s ease-out both;
+}
+
 /* Rotating ring */
 @keyframes spin-slow {
   from { transform: rotate(0deg); }
@@ -267,10 +349,60 @@
   );
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* 3D helpers */
 .perspective-1200 {
   perspective: 1200px;
 }
 .preserve-3d {
   transform-style: preserve-3d;
+}
+
+/* ============ ACCESSIBILITY: REDUCED MOTION ============ */
+/* Sistem (OS-level). Delay juga dinolkan: entrance CSS memakai fill-mode
+   both, jadi tanpa ini elemen akan tetap transparan selama delay. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Toggle manual user (data-motion dari use-motion-pref) */
+html[data-motion="reduced"] {
+  scroll-behavior: auto;
+}
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* Area sentuh minimum untuk link kecil inline (footer, dsb.) */
+.tap-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Anchor anti-clip: setiap section target navigasi diberi ruang
+   scroll-margin sebesar navbar (64px) + napas + safe-area notch,
+   sehingga judul tidak pernah mendarat tersembunyi di balik navbar. */
+.section-anchor {
+  scroll-margin-top: calc(5rem + env(safe-area-inset-top, 0px));
 }

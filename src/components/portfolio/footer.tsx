@@ -31,16 +31,16 @@ export function Footer() {
 
   return (
     <>
-      <footer className="relative mt-auto border-t border-border bg-[#08080d]">
+      <footer className="relative mt-auto border-t border-border bg-[#08080d] pb-[env(safe-area-inset-bottom,0px)]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-8 md:flex-row md:justify-between">
             <div className="flex flex-col items-center gap-2 md:items-start">
               <a href="#beranda" className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/40 bg-primary/10 text-primary">
+                <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-primary/40 bg-primary/10 text-primary-text">
                   <Shield className="h-5 w-5" strokeWidth={2.2} />
                 </span>
                 <span className="font-display text-lg font-bold tracking-wider">
-                  AD<span className="text-primary">4</span>M
+                  AD<span className="text-primary-text">4</span>M
                 </span>
               </a>
               <p className="font-mono text-xs text-muted-foreground">
@@ -50,12 +50,12 @@ export function Footer() {
             </div>
 
             <nav aria-label="Navigasi footer">
-              <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <ul className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-x-2">
                 {FOOTER_LINKS.map((link) => (
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                      className="tap-target rounded-md px-3.5 text-sm text-muted-foreground transition-colors hover:text-primary-text"
                     >
                       {link.label}
                     </a>
@@ -72,7 +72,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-all hover:-translate-y-1 hover:border-primary/60 hover:text-primary"
+                  className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-ui hover:-translate-y-1 hover:border-primary/60 hover:text-primary-text"
                 >
                   <Icon className="h-5 w-5" />
                 </a>
@@ -83,7 +83,7 @@ export function Footer() {
           <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 font-mono text-xs text-muted-foreground md:flex-row">
             <p>© 2026 AD4M — dibikin sendiri dari nol, tanpa template.</p>
             <p>
-              Dirakit dengan <span className="text-primary">Next.js</span> +{" "}
+              Dirakit dengan <span className="text-primary-text">Next.js</span> +{" "}
               <span className="text-terminal">Three.js</span> — dan sedikit cairan
               laba-laba.
             </p>
@@ -100,7 +100,7 @@ export function Footer() {
             initial={{ opacity: 0, scale: 0.6, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.6, y: 14 }}
-            className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-primary/50 bg-background/90 text-primary shadow-[0_0_24px_rgba(230,36,41,0.35)] backdrop-blur transition-all hover:bg-primary hover:text-white"
+            className="fixed right-5 bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] z-50 flex h-12 w-12 items-center justify-center rounded-full border border-primary/50 bg-background/90 text-primary-text shadow-[0_0_24px_rgba(230,36,41,0.35)] backdrop-blur transition-ui hover:bg-primary hover:text-white"
           >
             <ArrowUp className="h-5 w-5" />
           </motion.a>

@@ -1,6 +1,4 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Berkas dependensi
 node_modules
 /.pnp
 .pnp.*
@@ -10,46 +8,36 @@ node_modules
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# Hasil build Next.js
 /.next/
 /out/
-
-# production
 /build
+/coverage
 
-# misc
-.DS_Store
-*.pem
+# Berkas lingkungan (rahasia) — jangan pernah di-commit
+.env*
+!.env.example
+.vercel
 
-# debug
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Log & berkas sementara
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+.DS_Store
+*.pem
 
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
-
-# vercel
-.vercel
-
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-local-*
-.claude
-.z-ai-config
-*.log
-dev.log
-dev.out.log
-test
-prompt
-
-server.log
-# Skills directory
+# Folder lokal / pribadi (bukan bagian dari proyek)
+/upload/
+/download/
+/db/
 /skills/
+/.zscripts/
+/.claude/
+/.z-ai-config/
+scripts/assets/
