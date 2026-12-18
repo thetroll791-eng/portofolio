@@ -8,6 +8,12 @@ node_modules
 !.yarn/releases
 !.yarn/versions
 
+# Proyek ini memakai npm — jangan ikutkan lockfile package manager lain
+bun.lock
+bun.lockb
+pnpm-lock.yaml
+yarn.lock
+
 # Hasil build Next.js
 /.next/
 /out/

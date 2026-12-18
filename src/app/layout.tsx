@@ -21,8 +21,31 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "700"],
 });
 
+/**
+ * URL dasar untuk metadata SEO (og:image, twitter:image) — dibaca saat build.
+ * Urutan: NEXT_PUBLIC_SITE_URL yang valid → domain produksi bawaan Vercel →
+ * localhost. Nilai yang kosong atau tidak valid (mis. ditulis tanpa https://)
+ * tidak boleh membuat build gagal.
+ */
+function resolveMetadataBase(): URL {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (raw) {
+    try {
+      return new URL(raw);
+    } catch {
+      console.warn(
+        `[metadata] NEXT_PUBLIC_SITE_URL tidak valid ("${raw}") — harus URL lengkap, ` +
+          "contoh https://ad4m.vercel.app. Memakai URL produksi Vercel.",
+      );
+    }
+  }
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (production) return new URL(`https://${production}`);
+  return new URL("http://localhost:3000");
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: resolveMetadataBase(),
   title: "AD4M — Cybersecurity Developer",
   description:
     "Portofolio AD4M — 1+ tahun belajar web dev, Python, dan cybersecurity. Pembuat LinkSayang, live di Netlify.",

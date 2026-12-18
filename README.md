@@ -86,6 +86,35 @@ git push -u origin main
 `.gitignore` sudah mengatur agar `node_modules/`, `.next/`, dan file `.env*`
 tidak ikut ter-upload — jadi aman untuk di-push apa adanya.
 
+### Cara C — mengganti isi repo yang sudah ada, sekaligus
+
+Kalau repo di GitHub sudah berisi versi lama, isi folder proyek ini bisa
+menggantinya **semuanya sekaligus** dalam satu commit: file baru masuk, file
+lama yang tidak ada di folder ini terhapus — tanpa menghapus repo dan tanpa
+menghapus file satu-satu.
+
+1. Download proyek ini, ekstrak, lalu buka terminal di dalam folder hasil
+   ekstrak (butuh [Git](https://git-scm.com/downloads)).
+2. Jalankan:
+
+   ```bash
+   git init
+   git remote add origin https://github.com/thetroll791-eng/portofolio.git
+   git fetch origin main
+   git reset --soft FETCH_HEAD   # ikuti riwayat repo; isi folder tidak diubah
+   git add -A                    # stage file baru dan penghapusan file lama
+   git commit -m "Ganti dengan versi bersih"
+   git branch -M main            # pastikan nama branch main, walau Git memakai master
+   git push -u origin main
+   ```
+
+   Saat push pertama, GitHub meminta login di browser. Riwayat lama tetap
+   tersimpan di repo; hanya isi terbarunya yang diganti. Repo yang masih
+   kosong memakai Cara B di atas. Kalau muncul
+   `error: src refspec main does not match any`, berarti branch lokalnya belum
+   bernama `main` atau commit-nya belum jadi — jalankan `git status`, lalu
+   `git branch -M main` dan push ulang.
+
 ## Deploy ke Vercel
 
 ### Cara 1 — lewat GitHub (disarankan)
@@ -114,13 +143,18 @@ Daftar lengkap ada di [`.env.example`](.env.example). Di Vercel: **Settings → 
 
 | Variable              | Fungsi                                                        |
 | --------------------- | ------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`| URL produksi buat metadata SEO, contoh: `https://ad4m.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL`| URL produksi buat metadata SEO — URL lengkap dengan `https://`, contoh: `https://ad4m.vercel.app` |
 | `RESEND_API_KEY`      | Kalau diisi, pesan dari form kontak diteruskan ke email kamu  |
 | `CONTACT_EMAIL`       | Tujuan penerusan pesan, contoh: `thetroll791@gmail.com`       |
 | `NEXT_PUBLIC_GISCUS_REPO` | Repo buat kolom komentar, format: `user/repo`, mis. `thetroll791-eng/portofolio` |
 | `NEXT_PUBLIC_GISCUS_REPO_ID` | ID repo dari giscus.app (lihat panduan di bawah) |
 | `NEXT_PUBLIC_GISCUS_CATEGORY` | Kategori Discussions, default: `Announcements` |
 | `NEXT_PUBLIC_GISCUS_CATEGORY_ID` | ID kategori dari giscus.app |
+
+> `NEXT_PUBLIC_SITE_URL` ditulis lengkap dengan `https://`. Kalau dikosongkan,
+> domain produksi bawaan Vercel yang dipakai. Isi yang tidak valid (mis. ditulis
+> `portofolio.vercel.app` saja) tidak membuat build gagal: domain produksi
+> Vercel yang dipakai dan ada peringatan di log build.
 
 > Tanpa `RESEND_API_KEY` form kontak tetap jalan (validasi + log), tapi
 > pesannya nggak sampai ke inbox. Supaya pesan masuk ke email: daftar gratis
